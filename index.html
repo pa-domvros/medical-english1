@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical English Practice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to complement Tailwind */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* A soft, light blue-gray background */
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease;
+        }
+        .list-item {
+            cursor: pointer;
+            border: 2px solid #e5e7eb;
+            transition: all 0.2s ease-in-out;
+        }
+        .list-item.selected {
+            border-color: #3b82f6; /* Blue-500 */
+            background-color: #eff6ff; /* Blue-50 */
+            transform: scale(1.02);
+        }
+        .list-item.correct {
+            border-color: #22c55e; /* Green-500 */
+            background-color: #f0fdf4; /* Green-50 */
+            color: #15803d; /* Green-700 */
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+        .list-item.incorrect {
+            border-color: #ef4444; /* Red-500 */
+            background-color: #fef2f2; /* Red-50 */
+            animation: shake 0.5s;
+        }
+        .select-feedback.correct {
+            border-color: #22c55e; /* Green-500 */
+        }
+        .select-feedback.incorrect {
+            border-color: #ef4444; /* Red-500 */
+        }
+        .set-button {
+            transition: all 0.2s ease;
+        }
+        .set-button.active {
+            background-color: #3b82f6;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        .tab-button {
+            transition: all 0.2s ease;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            color: #4b5563; /* Gray-600 */
+        }
+        .tab-button.active {
+            border-color: #3b82f6; /* Blue-500 */
+            color: #1e40af; /* Blue-800 */
+            background-color: #eff6ff; /* Blue-50 */
+        }
+        .tab-pane.hidden {
+            display: none;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 flex flex-col min-h-screen">
+
+    <main class="flex-grow">
+        <div class="container mx-auto p-4 md:p-8 max-w-4xl">
+
+            <!-- Header -->
+            <header class="text-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900">Medical English Practice</h1>
+                <p class="text-gray-600 mt-2">Interactive exercises for healthcare students.</p>
+            </header>
+
+            <!-- Tab Navigation -->
+            <div class="mb-8">
+                <div class="border-b border-gray-200">
+                    <nav class="-mb-px flex justify-center space-x-2 md:space-x-4" aria-label="Tabs">
+                        <button id="tab-btn-matching" type="button" class="tab-button rounded-t-lg">
+                            Doc vs Patient Talk
+                        </button>
+                        <button id="tab-btn-scenarios" type="button" class="tab-button rounded-t-lg">
+                            Role-Play Scenarios
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Tab Content -->
+            <div>
+                <!-- Pane 1: Matching Game -->
+                <div id="tab-pane-matching" class="tab-pane">
+                    <section class="card p-6 md:p-8">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-blue-500 text-white rounded-full h-10 w-10 flex-shrink-0 flex items-center justify-center font-bold text-xl mr-4">1</div>
+                            <div>
+                                <h2 class="text-2xl font-bold">Doc Talk vs. Patient Talk</h2>
+                                <p class="text-gray-600">Match the medical term with its simple explanation.</p>
+                            </div>
+                        </div>
+                        <div id="matching-set-selector" class="flex justify-center gap-2 my-6 flex-wrap"></div>
+                        <div id="matching-message" class="hidden p-4 mb-4 text-center rounded-lg"></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h3 class="font-semibold text-lg text-center mb-3">Doc Talk 🩺</h3>
+                                <ul id="doc-talk-list" class="space-y-3"></ul>
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-lg text-center mb-3">Patient Talk 😊</h3>
+                                <ul id="patient-talk-list" class="space-y-3"></ul>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Pane 2: Scenarios Game -->
+                <div id="tab-pane-scenarios" class="tab-pane hidden">
+                    <section class="card p-6 md:p-8">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-green-500 text-white rounded-full h-10 w-10 flex-shrink-0 flex items-center justify-center font-bold text-xl mr-4">2</div>
+                            <div>
+                                <h2 class="text-2xl font-bold">Role-Play Scenarios</h2>
+                                <p class="text-gray-600">Choose the correct term to complete the sentences.</p>
+                            </div>
+                        </div>
+                        <div id="scenario-set-selector" class="flex justify-center gap-2 my-6 flex-wrap"></div>
+                        <div id="scenarios-container" class="space-y-6"></div>
+                        <div id="scenarios-feedback" class="hidden p-4 mt-6 text-center rounded-lg"></div>
+                        <div class="text-center mt-6">
+                            <button id="check-scenarios-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg transition-colors">
+                                Check Answers
+                            </button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="text-center p-4 mt-8 text-gray-600 text-sm">
+        <p>✨✍️ Devised by Panagiotis Domvros, English and Drama Teacher, All Rights Reserved ✍️✨</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- DATA FOR THE EXERCISES ---
+            const allMatchingSets = [
+                // Set 1: General & Vital Signs
+                [ { doc: 'Edema', patient: 'Swelling' }, { doc: 'Dyspnea', patient: 'Difficulty breathing' }, { doc: 'NPO (nil per os)', patient: 'Nothing to eat or drink' }, { doc: 'Hypertension', patient: 'High blood pressure' }, { doc: 'Tachycardia', patient: 'Fast heart rate' }, { doc: 'Analgesic', patient: 'Pain reliever' }, { doc: 'Cephalalgia', patient: 'Headache' }, { doc: 'Abrasion', patient: 'A scrape' }, { doc: 'Pyrexia', patient: 'Fever' }, { doc: 'SOB', patient: 'Shortness of Breath' } ],
+                // Set 2: Physiotherapy & Movement
+                [ { doc: 'Flexion', patient: 'Bending a joint' }, { doc: 'Extension', patient: 'Straightening a joint' }, { doc: 'Abduction', patient: 'Moving away from the body' }, { doc: 'Adduction', patient: 'Moving toward the body' }, { doc: 'Atrophy', patient: 'Wasting away of muscle' }, { doc: 'Range of Motion (ROM)', patient: 'How much a joint can move' }, { doc: 'Gait belt', patient: 'A safety belt for walking' }, { doc: 'Sprain', patient: 'Joint injury with ligament damage' }, { doc: 'Myalgia', patient: 'Muscle pain' }, { doc: 'Arthritis', patient: 'Inflammation of a joint' } ],
+                // Set 3: Illness & Pediatric
+                [ { doc: 'Febrile', patient: 'Having a fever' }, { doc: 'Laceration', patient: 'A deep cut' }, { doc: 'Conjunctivitis', patient: 'Pink eye' }, { doc: 'Diarrhea', patient: 'Loose, watery stool' }, { doc: 'Vomiting', patient: 'Throwing up' }, { doc: 'Lethargic', patient: 'Tired and without energy' }, { doc: 'Rash', patient: 'Red spots on the skin' }, { doc: 'Fracture', patient: 'A broken bone' }, { doc: 'Auscultation', patient: 'Listening to body sounds' }, { doc: 'Stat', patient: 'Immediately' } ],
+                // Set 4: Abbreviations & Admin
+                [ { doc: 'Rx', patient: 'Prescription' }, { doc: 'PRN', patient: 'As needed' }, { doc: 'WNL', patient: 'Within Normal Limits' }, { doc: 'IV', patient: 'Intravenous (into a vein)' }, { doc: 'Dx', patient: 'Diagnosis' }, { doc: 'Hx', patient: 'Medical History' }, { doc: 'CPR', patient: 'Cardiopulmonary Resuscitation' }, { doc: 'DNR', patient: 'Do Not Resuscitate' }, { doc: 'PO', patient: 'By mouth' }, { doc: 'Ambulation', patient: 'Walking' } ],
+                // Set 5: Conditions & Body Systems
+                [ { doc: 'Rhinorrhea', patient: 'Runny nose' }, { doc: 'Varicella', patient: 'Chickenpox' }, { doc: 'Hypoxia', patient: 'Low oxygen in tissues' }, { doc: 'Contusion', patient: 'A bruise' }, { doc: 'Integumentary', patient: 'Related to the skin' }, { doc: 'Cardiovascular', patient: 'Related to heart and blood vessels' }, { doc: 'Gastroenteritis', patient: 'Stomach flu' }, { doc: 'Thorax', patient: 'The chest area' }, { doc: 'Phlebitis', patient: 'Inflammation of a vein' }, { doc: 'Osteoporosis', patient: 'Porous, weak bones' } ],
+                // Set 6: More Prefixes & Suffixes
+                [ { doc: 'Bradycardia', patient: 'Slow heart rate' }, { doc: 'Tachypnea', patient: 'Fast breathing' }, { doc: '-ectomy', patient: 'Surgical removal' }, { doc: '-itis', patient: 'Inflammation' }, { doc: 'Intercostal', patient: 'Between the ribs' }, { doc: 'Hypoglycemia', patient: 'Low blood sugar' }, { doc: 'Hyperglycemia', patient: 'High blood sugar' }, { doc: 'Apnea', patient: 'Absence of breathing' }, { doc: 'Anemia', patient: 'Without blood (low red cells)' }, { doc: 'Neurology', patient: 'The study of the nervous system' } ],
+                // Set 7: More Equipment & Procedures
+                [ { doc: 'Stethoscope', patient: 'Tool for listening to sounds' }, { doc: 'Sphygmomanometer', patient: 'Blood pressure cuff' }, { doc: 'Catheter', patient: 'Tube for draining fluids' }, { doc: 'Ultrasound', patient: 'Imaging with sound waves' }, { doc: 'TENS unit', patient: 'Device for pain management' }, { doc: 'Gait', patient: 'A person\'s manner of walking' }, { doc: 'Theraband', patient: 'Elastic band for exercise' }, { doc: 'Dumbbell', patient: 'A type of weight' }, { doc: 'Physioball', patient: 'Large inflatable exercise ball' }, { doc: 'Crutches', patient: 'Supports for walking' } ],
+                // Set 8: More Child Development & First Aid
+                [ { doc: 'Gross motor skills', patient: 'Using large muscles (running)' }, { doc: 'Fine motor skills', patient: 'Using small muscles (drawing)' }, { doc: 'Cognitive skills', patient: 'Thinking and learning skills' }, { doc: 'IEP', patient: 'Individualized Education Plan' }, { doc: 'Strep Throat', patient: 'Bacterial throat infection' }, { doc: 'Impetigo', patient: 'Contagious skin infection' }, { doc: 'Heimlich maneuver', patient: 'Action for choking' }, { doc: 'Antiseptic wipe', patient: 'Wipe to clean a wound' }, { doc: 'Gauze', patient: 'A thin medical dressing' }, { doc: 'Sterile gloves', patient: 'Clean gloves for procedures' } ],
+                // Set 9: More Body Parts & Systems
+                [ { doc: 'Patella', patient: 'Kneecap' }, { doc: 'Clavicle', patient: 'Collarbone' }, { doc: 'Scapula', patient: 'Shoulder blade' }, { doc: 'Pharynx', patient: 'Throat' }, { doc: 'Larynx', patient: 'Voice box' }, { doc: 'Esophagus', patient: 'Food pipe' }, { doc: 'Dermis', patient: 'The inner layer of skin' }, { doc: 'Epidermis', patient: 'The outer layer of skin' }, { doc: 'Renal', patient: 'Related to the kidney' }, { doc: 'Cerebrum', patient: 'The main part of the brain' } ],
+                // Set 10: Mixed Professional Terms
+                [ { doc: 'Hemorrhage', patient: 'Severe bleeding' }, { doc: 'Syncope', patient: 'Fainting' }, { doc: 'Vertigo', patient: 'Dizziness or a spinning feeling' }, { doc: 'Palpation', patient: 'Examining by touch' }, { doc: 'Prognosis', patient: 'The likely course of a disease' }, { doc: 'Acute', patient: 'Sudden and severe' }, { doc: 'Chronic', patient: 'Long-lasting' }, { doc: 'Suture', patient: 'A stitch to close a wound' }, { doc: 'Biopsy', patient: 'Removing tissue for examination' }, { doc: 'Inpatient', patient: 'Patient admitted to the hospital' } ]
+            ];
+            const allScenarioSets = [
+                // Set 1: Assistant Nurse Focus
+                [ { id: 1, text: "An assistant nurse is admitting a new resident. 'First, I need to take your __BLANK__, if that's alright. This includes your blood pressure and pulse.'", correct: 'vital signs', options: ['history', 'diagnosis', 'vital signs'] }, { id: 2, text: "A patient reports feeling very tired. This is __BLANK__ data because it's what the patient described.", correct: 'subjective', options: ['objective', 'subjective', 'acute'] }, { id: 3, text: "The patient's chart says 'BID' for their medication. This means the medication should be given __BLANK__.", correct: 'twice a day', options: ['as needed', 'by mouth', 'twice a day'] }, { id: 4, text: "To ensure safety when moving a patient from bed to a chair, it's important to use proper __BLANK__.", correct: 'body mechanics', options: ['body mechanics', 'hygiene', 'ambulation'] }, { id: 5, text: "The nurse asks the patient to rate their pain on a __BLANK__ from 0 to 10.", correct: 'scale', options: ['chart', 'scale', 'graph'] } ],
+                // Set 2: Assistant Physiotherapist Focus
+                [ { id: 6, text: "The therapist asks the patient to bend their elbow. This movement is called __BLANK__.", correct: 'flexion', options: ['extension', 'abduction', 'flexion'] }, { id: 7, text: "A patient recovering from hip surgery has an order for 'NWB', which means they should put __BLANK__ on their leg.", correct: 'no weight', options: ['no weight', 'partial weight', 'full weight'] }, { id: 8, text: "To help a patient walk safely, the assistant physiotherapist might use a __BLANK__ around the patient's waist.", correct: 'gait belt', options: ['Theraband', 'gait belt', 'dumbbell'] }, { id: 9, text: "The therapist moves the patient's leg for them without their help. This is an example of __BLANK__ Range of Motion.", correct: 'Passive', options: ['Active', 'Passive', 'Active-Assisted'] }, { id: 10, text: "A patient is told to perform an exercise where they tighten a muscle but don't move the joint. This is an __BLANK__ contraction.", correct: 'isometric', options: ['isotonic', 'isometric', 'eccentric'] } ],
+                // Set 3: Nursery School Aid Focus
+                [ { id: 11, text: "A child has a high temperature. The aid reports to her supervisor that the child is __BLANK__.", correct: 'febrile', options: ['lethargic', 'febrile', 'afebrile'] }, { id: 12, text: "A child falls on the playground and gets a scrape on their knee. This type of injury is called an __BLANK__.", correct: 'abrasion', options: ['abrasion', 'laceration', 'fracture'] }, { id: 13, text: "A child has red, itchy eyes with a yellow discharge. These are symptoms of __BLANK__.", correct: 'conjunctivitis', options: ['croup', 'impetigo', 'conjunctivitis'] }, { id: 14, text: "An aid tells a child, 'Let's use our walking feet, please!' This is an example of using __BLANK__ language.", correct: 'positive', options: ['negative', 'technical', 'positive'] }, { id: 15, text: "A child is choking. The correct emergency procedure to perform is __BLANK__.", correct: 'abdominal thrusts', options: ['CPR', 'abdominal thrusts', 'first aid'] } ],
+                // Set 4: Mixed Roles - Safety & Reporting
+                [ { id: 16, text: "A child has a 'barking' cough and noisy breathing. These are signs of __BLANK__.", correct: 'croup', options: ['influenza', 'croup', 'chickenpox'] }, { id: 17, text: "The patient's oxygen saturation is 92%, which indicates mild __BLANK__.", correct: 'hypoxia', options: ['apnea', 'hypoxia', 'tachypnea'] }, { id: 18, text: "The patient is 'Weight-Bearing as Tolerated' or __BLANK__.", correct: 'WBAT', options: ['NWB', 'WBAT', 'PWB'] }, { id: 19, text: "I need to document the patient's fluid intake and output on the chart. This is often abbreviated as __BLANK__.", correct: 'I&O', options: ['ADL', 'I&O', 'BMI'] }, { id: 20, text: "When giving a report to the next shift, it is important to be clear and __BLANK__.", correct: 'concise', options: ['subjective', 'concise', 'vague'] } ],
+                // Set 5: Mixed Roles - Equipment & Instructions
+                [ { id: 21, text: "To help with balance, the patient will use a four-legged mobility aid called a __BLANK__.", correct: 'walker', options: ['cane', 'walker', 'crutch'] }, { id: 22, text: "The doctor ordered the medication to be given 'stat', which means __BLANK__.", correct: 'immediately', options: ['with food', 'immediately', 'before bed'] }, { id: 23, text: "To check for a fever, the aid uses a device called a __BLANK__.", correct: 'thermometer', options: ['stethoscope', 'thermometer', 'sphygmomanometer'] }, { id: 24, text: "The patient is using an elastic __BLANK__ for resistance exercises.", correct: 'Theraband', options: ['gait belt', 'Theraband', 'slide sheet'] }, { id: 25, text: "The patient has a tube for draining fluid from their bladder, known as a __BLANK__.", correct: 'catheter', options: ['IV line', 'catheter', 'drain'] } ],
+                // Set 6: Nurse - Documentation & Conditions
+                [ { id: 26, text: "The patient's blood pressure is 85/50 mmHg. This is an example of __BLANK__ data.", correct: 'objective', options: ['subjective', 'objective', 'chronic'] }, { id: 27, text: "A patient with a slow heart rate (50 bpm) is experiencing __BLANK__.", correct: 'bradycardia', options: ['tachycardia', 'bradycardia', 'bradypnea'] }, { id: 28, text: "The doctor performed a tonsillectomy, which is the __BLANK__ of the tonsils.", correct: 'surgical removal', options: ['inflammation', 'visual examination', 'surgical removal'] }, { id: 29, text: "Basic self-care tasks like bathing and dressing are known as __BLANK__.", correct: 'ADLs', options: ['ADLs', 'VS', 'NPO'] }, { id: 30, text: "A patient with low blood sugar is said to have __BLANK__.", correct: 'hypoglycemia', options: ['hyperglycemia', 'hypoglycemia', 'hypoxia'] } ],
+                // Set 7: Physio - Instructions & Modalities
+                [ { id: 31, text: "The therapist applied a __BLANK__ to the patient's sore muscle to provide warmth.", correct: 'hot pack', options: ['cold pack', 'hot pack', 'TENS unit'] }, { id: 32, text: "The patient is instructed to lift a weight, shortening the muscle. This is a __BLANK__ contraction.", correct: 'concentric', options: ['eccentric', 'concentric', 'isometric'] }, { id: 33, text: "To help with mobility after an ankle injury, the patient was given a single __BLANK__ to use.", correct: 'cane', options: ['walker', 'cane', 'wheelchair'] }, { id: 34, text: "The patient's ability to move their arm on their own is called __BLANK__ Range of Motion.", correct: 'Active', options: ['Passive', 'Active', 'Assisted'] }, { id: 35, text: "The physical therapist is checking the patient's __BLANK__, which is their manner of walking.", correct: 'gait', options: ['gait', 'stance', 'posture'] } ],
+                // Set 8: Nursery Aid - Health & Safety
+                [ { id: 36, text: "A child has painful blisters in their mouth and on their hands. This could be __BLANK__.", correct: 'Hand, Foot, and Mouth Disease', options: ['Chickenpox', 'Strep Throat', 'Hand, Foot, and Mouth Disease'] }, { id: 37, text: "A child's ability to learn and problem-solve relates to their __BLANK__ skills.", correct: 'cognitive', options: ['gross motor', 'fine motor', 'cognitive'] }, { id: 38, text: "For a minor burn, the first step is to run it under cool __BLANK__.", correct: 'water', options: ['water', 'ice', 'ointment'] }, { id: 39, text: "The aid uses an __BLANK__ to clean a small scrape before applying a bandage.", correct: 'antiseptic wipe', options: ['antiseptic wipe', 'gauze pad', 'adhesive tape'] }, { id: 40, text: "A plan created for a child with special needs to support their learning is called an __BLANK__.", correct: 'IEP', options: ['IEP', 'CPR', 'DNR'] } ],
+                // Set 9: Advanced Nurse Scenarios
+                [ { id: 41, text: "The patient has difficulty swallowing. The medical term for this is __BLANK__.", correct: 'dysphagia', options: ['dyspnea', 'dysphagia', 'dysphasia'] }, { id: 42, text: "The nurse uses a __BLANK__ to listen to the patient's lung and heart sounds.", correct: 'stethoscope', options: ['otoscope', 'stethoscope', 'ophthalmoscope'] }, { id: 43, text: "A patient's skin has a bluish color due to lack of oxygen. This is called __BLANK__.", correct: 'cyanosis', options: ['jaundice', 'cyanosis', 'pallor'] }, { id: 44, text: "The order is to give the medicine 'sublingually', which means __BLANK__.", correct: 'under the tongue', options: ['in the cheek', 'under the tongue', 'on the skin'] }, { id: 45, text: "A patient who can walk is described as being __BLANK__.", correct: 'ambulatory', options: ['sedentary', 'ambulatory', 'bedridden'] } ],
+                // Set 10: Advanced Mixed Scenarios
+                [ { id: 46, text: "The physiotherapist is testing the quadriceps muscle, which is responsible for knee __BLANK__.", correct: 'extension', options: ['flexion', 'extension', 'rotation'] }, { id: 47, text: "A child has a 'sandpaper' rash along with a sore throat, which could indicate __BLANK__.", correct: 'Scarlet Fever', options: ['Measles', 'Scarlet Fever', 'Rubella'] }, { id: 48, text: "The doctor's written plan of care for a patient is also known as the medical __BLANK__.", correct: 'orders', options: ['notes', 'orders', 'history'] }, { id: 49, text: "The patient has __BLANK__, a condition of porous, weak bones, putting them at risk for fractures.", correct: 'osteoporosis', options: ['osteoarthritis', 'osteoporosis', 'osteoma'] }, { id: 50, text: "To prevent the spread of infection, everyone must practice good hand __BLANK__.", correct: 'hygiene', options: ['hygiene', 'sanitation', 'sterilization'] } ]
+            ];
+
+            // --- UTILITY FUNCTIONS ---
+            const shuffleArray = (array) => {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            };
+
+            // --- TAB SWITCHING LOGIC ---
+            const tabBtnMatching = document.getElementById('tab-btn-matching');
+            const tabBtnScenarios = document.getElementById('tab-btn-scenarios');
+            const tabPaneMatching = document.getElementById('tab-pane-matching');
+            const tabPaneScenarios = document.getElementById('tab-pane-scenarios');
+
+            function activateTab(tabName) {
+                if (tabName === 'matching') {
+                    tabBtnMatching.classList.add('active');
+                    tabBtnScenarios.classList.remove('active');
+                    tabPaneMatching.classList.remove('hidden');
+                    tabPaneScenarios.classList.add('hidden');
+                } else { // scenarios
+                    tabBtnScenarios.classList.add('active');
+                    tabBtnMatching.classList.remove('active');
+                    tabPaneScenarios.classList.remove('hidden');
+                    tabPaneMatching.classList.add('hidden');
+                }
+            }
+            tabBtnMatching.addEventListener('click', () => activateTab('matching'));
+            tabBtnScenarios.addEventListener('click', () => activateTab('scenarios'));
+
+            // --- MODULE 1: MATCHING GAME LOGIC ---
+            const matchingSetSelector = document.getElementById('matching-set-selector');
+            const docTalkList = document.getElementById('doc-talk-list');
+            const patientTalkList = document.getElementById('patient-talk-list');
+            const matchingMessage = document.getElementById('matching-message');
+            let selectedDocTerm = null;
+            let correctMatches = 0;
+            let currentMatchingSet = [];
+
+            function initializeMatchingGame(setIndex) {
+                currentMatchingSet = allMatchingSets[setIndex];
+                correctMatches = 0;
+                selectedDocTerm = null;
+                matchingMessage.classList.add('hidden');
+                docTalkList.innerHTML = '';
+                patientTalkList.innerHTML = '';
+
+                const docTerms = currentMatchingSet.map(p => p.doc);
+                const patientTerms = shuffleArray(currentMatchingSet.map(p => p.patient));
+
+                docTerms.forEach(term => createListItem(term, docTalkList, handleDocTermClick));
+                patientTerms.forEach(term => createListItem(term, patientTalkList, handlePatientTermClick));
+                
+                updateActiveButton(matchingSetSelector, setIndex);
+            }
+            
+            function createListItem(term, listElement, eventHandler) {
+                const li = document.createElement('li');
+                li.textContent = term;
+                li.dataset.term = term;
+                li.className = 'list-item p-3 rounded-lg text-center';
+                li.addEventListener('click', eventHandler);
+                listElement.appendChild(li);
+            }
+
+            function handleDocTermClick(event) {
+                const clickedItem = event.target;
+                if (clickedItem.classList.contains('correct')) return;
+                if (selectedDocTerm) selectedDocTerm.classList.remove('selected');
+                if (selectedDocTerm === clickedItem) {
+                    selectedDocTerm = null;
+                } else {
+                    selectedDocTerm = clickedItem;
+                    selectedDocTerm.classList.add('selected');
+                }
+            }
+
+            function handlePatientTermClick(event) {
+                const clickedPatientItem = event.target;
+                if (!selectedDocTerm || clickedPatientItem.classList.contains('correct')) return;
+
+                const docTermValue = selectedDocTerm.dataset.term;
+                const patientTermValue = clickedPatientItem.dataset.term;
+                const correctPair = currentMatchingSet.find(p => p.doc === docTermValue);
+
+                if (correctPair && correctPair.patient === patientTermValue) {
+                    selectedDocTerm.classList.replace('selected', 'correct');
+                    clickedPatientItem.classList.add('correct');
+                    selectedDocTerm.removeEventListener('click', handleDocTermClick);
+                    clickedPatientItem.removeEventListener('click', handlePatientTermClick);
+                    selectedDocTerm = null;
+                    correctMatches++;
+                    if (correctMatches === currentMatchingSet.length) {
+                        showMessage(matchingMessage, '🎉 Congratulations! You matched them all correctly!', 'success');
+                    }
+                } else {
+                    selectedDocTerm.classList.add('incorrect');
+                    clickedPatientItem.classList.add('incorrect');
+                    setTimeout(() => {
+                        selectedDocTerm.classList.remove('incorrect');
+                        clickedPatientItem.classList.remove('incorrect');
+                    }, 500);
+                }
+            }
+
+            // --- MODULE 2: ROLE-PLAY SCENARIOS LOGIC ---
+            const scenarioSetSelector = document.getElementById('scenario-set-selector');
+            const scenariosContainer = document.getElementById('scenarios-container');
+            const checkScenariosBtn = document.getElementById('check-scenarios-btn');
+            const scenariosFeedback = document.getElementById('scenarios-feedback');
+            let currentScenarioSet = [];
+
+            function initializeScenarios(setIndex) {
+                currentScenarioSet = allScenarioSets[setIndex];
+                scenariosContainer.innerHTML = '';
+                scenariosFeedback.classList.add('hidden');
+
+                currentScenarioSet.forEach(scenario => {
+                    const scenarioDiv = document.createElement('div');
+                    scenarioDiv.className = 'scenario p-4 border-l-4 border-gray-200';
+                    const textParts = scenario.text.split('__BLANK__');
+                    
+                    const select = document.createElement('select');
+                    select.id = `scenario-${scenario.id}`;
+                    select.className = 'mx-2 p-1 border-2 border-gray-300 rounded-md focus:outline-none focus:border-blue-500 select-feedback';
+                    
+                    const shuffledOptions = shuffleArray([...scenario.options]);
+                    
+                    const defaultOption = document.createElement('option');
+                    defaultOption.value = "";
+                    defaultOption.textContent = "Select...";
+                    select.appendChild(defaultOption);
+
+                    shuffledOptions.forEach(opt => {
+                        const option = document.createElement('option');
+                        option.value = opt;
+                        option.textContent = opt;
+                        select.appendChild(option);
+                    });
+
+                    const p = document.createElement('p');
+                    p.className = 'text-gray-700 leading-relaxed';
+                    p.appendChild(document.createTextNode(textParts[0]));
+                    p.appendChild(select);
+                    p.appendChild(document.createTextNode(textParts[1]));
+
+                    scenarioDiv.appendChild(p);
+                    scenariosContainer.appendChild(scenarioDiv);
+                });
+                updateActiveButton(scenarioSetSelector, setIndex);
+            }
+
+            function checkScenarios() {
+                let score = 0;
+                currentScenarioSet.forEach(scenario => {
+                    const select = document.getElementById(`scenario-${scenario.id}`);
+                    select.classList.remove('correct', 'incorrect');
+                    if (select.value === scenario.correct) {
+                        score++;
+                        select.classList.add('correct');
+                    } else if (select.value !== "") {
+                        select.classList.add('incorrect');
+                    }
+                });
+
+                if (score === currentScenarioSet.length) {
+                    showMessage(scenariosFeedback, `Excellent! You got ${score}/${currentScenarioSet.length} correct! 🌟`, 'success');
+                } else {
+                    showMessage(scenariosFeedback, `Good try! You got ${score}/${currentScenarioSet.length} correct. Review and try again.`, 'warning');
+                }
+            }
+            checkScenariosBtn.addEventListener('click', checkScenarios);
+
+            // --- GENERAL SETUP ---
+            function createSetButtons(selectorElement, numSets, initializerFn) {
+                selectorElement.innerHTML = ''; // Clear existing buttons
+                for (let i = 0; i < numSets; i++) {
+                    const button = document.createElement('button');
+                    button.textContent = `Set ${i + 1}`;
+                    button.dataset.setIndex = i;
+                    button.className = 'set-button bg-white hover:bg-blue-100 text-blue-700 font-semibold py-2 px-4 border border-blue-500 rounded-lg shadow';
+                    button.addEventListener('click', () => initializerFn(i));
+                    selectorElement.appendChild(button);
+                }
+            }
+
+            function updateActiveButton(selectorElement, activeIndex) {
+                const buttons = selectorElement.querySelectorAll('button');
+                buttons.forEach((button, index) => {
+                    if (index === activeIndex) {
+                        button.classList.add('active');
+                    } else {
+                        button.classList.remove('active');
+                    }
+                });
+            }
+            
+            function showMessage(element, text, type) {
+                element.textContent = text;
+                let bgColor = 'bg-yellow-100';
+                let textColor = 'text-yellow-800';
+                if (type === 'success') {
+                    bgColor = 'bg-green-100';
+                    textColor = 'text-green-800';
+                }
+                element.className = `p-4 mt-6 text-center rounded-lg ${bgColor} ${textColor}`;
+                element.classList.remove('hidden');
+            }
+
+            // --- INITIALIZE APP ---
+            createSetButtons(matchingSetSelector, allMatchingSets.length, initializeMatchingGame);
+            createSetButtons(scenarioSetSelector, allScenarioSets.length, initializeScenarios);
+            initializeMatchingGame(0);
+            initializeScenarios(0);
+            activateTab('matching'); // Start on the first tab
+        });
+    </script>
+
+</body>
+</html>
